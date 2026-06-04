@@ -1,0 +1,23 @@
+# 敏感信息
+.env
+
+# 运行时产物
+*.log
+logs/
+sandbox_work/
+__pycache__/
+.pytest_cache/
+*.pyc
+
+# 个人参考文档（不上传 GitHub）
+ARCHITECTURE.md
+CLAUDE.md
+daily_report_automation/CLAUDE.md
+.claude/
+
+# 作品展示文件（不上传 GitHub）
+作品展示/
+
+# IDE 缓存
+.test_args.json
+.DS_Store

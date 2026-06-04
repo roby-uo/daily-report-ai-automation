@@ -1,0 +1,108 @@
+{
+  "name": "【电商运营数据面板】电商数据监控面板体检表_filled日报",
+  "version": 2,
+  "excel_path": "C:\\Users\\20647\\Desktop\\Agent项目管理\\AI自动化工作流\\daily_report_automation\\experiments\\【电商运营数据面板】电商数据监控面板体检表_filled\\【电商运营数据面板】电商数据监控面板体检表_filled.xlsx",
+  "steps": [
+    {
+      "id": "step1_paste",
+      "name": "粘贴数据",
+      "plugin": "excel_paster",
+      "config": {
+        "excel_path": "C:\\Users\\20647\\Desktop\\Agent项目管理\\AI自动化工作流\\daily_report_automation\\experiments\\【电商运营数据面板】电商数据监控面板体检表_filled\\【电商运营数据面板】电商数据监控面板体检表_filled.xlsx",
+        "source_dir": "C:\\Users\\20647\\Desktop\\Agent项目管理\\AI自动化工作流\\daily_report_automation\\experiments\\【电商运营数据面板】电商数据监控面板体检表_filled\\incoming",
+        "match_by_header": true,
+        "min_similarity": 0.4,
+        "source_sheets": [
+          "店铺目标达成(总)",
+          "运营指标总览(总)",
+          "运营指标总览(南区)",
+          "销售漏斗总览",
+          "LeadsBy店",
+          "仓效by仓库",
+          "每日运营数据源",
+          "管理层绩效看板（南区）",
+          "单场活动表现明细"
+        ],
+        "patterns": {
+          "每日运营数据源": {
+            "match": [
+              "店铺",
+              "新建销售机会",
+              "昨日新机会添加企微数"
+            ]
+          },
+          "店铺目标达成(总)": {
+            "match": [
+              "店铺",
+              "订单完成率",
+              "成交订单完成"
+            ]
+          }
+        },
+        "paste_regions": {
+          "店铺目标达成(总)": {
+            "sheet_name": "店铺目标达成(总)",
+            "start_row": 2,
+            "start_col": 1,
+            "preserve_formula_cols": [],
+            "skip_header_rows": 1,
+            "clear_before": true
+          },
+          "每日运营数据源": {
+            "sheet_name": "每日运营数据源",
+            "start_row": 2,
+            "start_col": 1,
+            "preserve_formula_cols": [],
+            "skip_header_rows": 1,
+            "clear_before": true
+          }
+        }
+      }
+    },
+    {
+      "id": "step2_refresh_read",
+      "name": "刷新公式并读取",
+      "plugin": "excel_refresh_reader",
+      "config": {
+        "excel_path": "C:\\Users\\20647\\Desktop\\Agent项目管理\\AI自动化工作流\\daily_report_automation\\experiments\\【电商运营数据面板】电商数据监控面板体检表_filled\\【电商运营数据面板】电商数据监控面板体检表_filled.xlsx",
+        "timeout_seconds": 30,
+        "sheets_to_read": [
+          {
+            "sheet_name": "运营总览By店",
+            "range": "A1:Z206"
+          },
+          {
+            "sheet_name": "每日数据看板",
+            "range": "A1:L24"
+          }
+        ]
+      }
+    },
+    {
+      "id": "step3_analyze_send",
+      "name": "AI 分析并发送",
+      "plugin": "ai_analysis_sender",
+      "config": {
+        "model": "deepseek-v3",
+        "focus_metrics": [
+          "订单完成率",
+          "成交订单完成",
+          "新机会量",
+          "walkin机会量"
+        ],
+        "webhook_url_env": "FEISHU_WEBHOOK_URL",
+        "title": "电商运营日报"
+      }
+    }
+  ],
+  "error_handling": {
+    "retry": {
+      "max_retries": 2,
+      "interval_seconds": 30
+    },
+    "skip_and_alert": [
+      "step1_paste"
+    ],
+    "pause_and_notify": []
+  }
+}
